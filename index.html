@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>💎 Diamond Rush Casino 💣</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cinzel:wght@600;800&family=Rubik:wght@400;600;800&display=swap');
+
+  :root{
+    --felt-dark:#04140c;
+    --felt:#0b2818;
+    --felt-light:#123822;
+    --gold:#ffd700;
+    --gold-deep:#c9a227;
+    --gold-light:#fff2b0;
+    --red:#e6193c;
+    --green-neon:#00ff9c;
+    --diamond:#00e0ff;
+    --text:#f5eddc;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Rubik', sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(circle at 50% 0%, #1a4028 0%, transparent 60%),
+      repeating-linear-gradient(45deg, #04140c 0px, #04140c 2px, #061c11 2px, #061c11 4px),
+      linear-gradient(180deg, #030d08, #06170e 40%, #030d08);
+    overflow-x:hidden;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.6) 100%);
+    z-index:1;
+  }
+  .app{
+    display:flex;
+    min-height:100vh;
+    flex-wrap:wrap;
+    position:relative;
+    z-index:2;
+  }
+  .panel{
+    padding:30px;
+  }
+  .panel-left{
+    flex:0 0 340px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.35));
+    border-right: 3px solid var(--gold-deep);
+    box-shadow: inset -12px 0 30px -20px #000;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+  }
+  .panel-right{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    padding:40px 20px;
+    position:relative;
+  }
+  .marquee{
+    width:100%;
+    text-align:center;
+    letter-spacing:3px;
+    font-size:0.7em;
+    color: var(--gold);
+    opacity:0.85;
+    font-weight:600;
+  }
+  h1{
+    font-family:'Cinzel', serif;
+    font-size:2em;
+    margin:4px 0;
+    text-align:center;
+    letter-spacing:1px;
+    color: var(--gold);
+    text-shadow:
+      0 0 8px rgba(255,215,0,0.7),
+      0 0 22px rgba(255,215,0,0.4),
+      0 2px 0 #7a5c00;
+  }
+  h1 .sparkle{
+    display:block;
+    font-size:0.4em;
+    letter-spacing:6px;
+    color: var(--text);
+    opacity:0.7;
+    margin-top:4px;
+  }
+  .sub{
+    opacity:0.75;
+    font-size:0.85em;
+    text-align:center;
+    font-style:italic;
+  }
+  .felt-card{
+    background: linear-gradient(160deg, #0e2c1b, #081c11);
+    border:2px solid var(--gold-deep);
+    border-radius:14px;
+    padding:18px;
+    width:100%;
+    text-align:center;
+    box-shadow:
+      0 0 0 1px rgba(255,215,0,0.15) inset,
+      0 8px 20px rgba(0,0,0,0.5);
+    position:relative;
+  }
+  .felt-card::before{
+    content:"";
+    position:absolute;
+    inset:6px;
+    border:1px dashed rgba(255,215,0,0.25);
+    border-radius:9px;
+    pointer-events:none;
+  }
+  input[type=text]{
+    width:100%;
+    padding:14px;
+    border-radius:8px;
+    border:2px solid var(--gold-deep);
+    font-size:1.05em;
+    outline:none;
+    text-align:center;
+    background: #05130b;
+    color: var(--gold-light);
+    font-weight:600;
+    letter-spacing:1px;
+    transition: 0.2s;
+  }
+  input[type=text]:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 15px rgba(255,215,0,0.5);
+  }
+  input::placeholder{color:rgba(245,237,220,0.4);}
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    padding:14px 20px;
+    font-size:1em;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color: #221600;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold) 55%, var(--gold-deep));
+    border:1px solid #8a6d00;
+    box-shadow: 0 4px 0 #7a5c00, 0 8px 16px rgba(0,0,0,0.4);
+    transition: transform 0.12s, box-shadow 0.12s;
+    width:100%;
+  }
+  button:hover:not(:disabled){
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #7a5c00, 0 12px 22px rgba(255,215,0,0.35);
+  }
+  button:active:not(:disabled){
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #7a5c00;
+  }
+  button:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+  #endGameBtn{
+    background: linear-gradient(180deg, #ff5470, var(--red) 55%, #a30f26);
+    color:#fff;
+    border-color:#7a0d1f;
+    box-shadow: 0 4px 0 #7a0d1f, 0 8px 16px rgba(0,0,0,0.4);
+    max-width:280px;
+  }
+  #endGameBtn:hover:not(:disabled){
+    box-shadow: 0 6px 0 #7a0d1f, 0 12px 22px rgba(230,25,60,0.4);
+  }
+  #playBtn{ max-width:280px; }
+  #switchBtn{
+    background: linear-gradient(180deg,#3a3a3a,#1c1c1c);
+    color: var(--gold-light);
+    border-color:#000;
+    box-shadow: 0 4px 0 #000;
+  }
+  #muteBtn{
+    background: linear-gradient(180deg,#3a3a3a,#1c1c1c);
+    color: var(--gold-light);
+    border-color:#000;
+    box-shadow: 0 4px 0 #000;
+    max-width:280px;
+  }
+  .stat-label{
+    font-size:0.68em;
+    opacity:0.75;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color: var(--gold-light);
+  }
+  .stat-value{
+    font-size:1.7em;
+    font-weight:800;
+    color: var(--gold);
+    text-shadow:0 0 10px rgba(255,215,0,0.5);
+    font-family:'Cinzel', serif;
+  }
+  .chip-row{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin:6px 0 2px;
+  }
+  .chip{
+    width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.6em;font-weight:800;color:#fff;
+    border:2px dashed rgba(255,255,255,0.6);
+    box-shadow:0 2px 4px rgba(0,0,0,0.5);
+  }
+  .chip.gold{background: radial-gradient(circle at 35% 30%, #ffe680, var(--gold-deep));color:#3a2900;}
+  .chip.red{background: radial-gradient(circle at 35% 30%, #ff8090, var(--red));}
+  .chip.green{background: radial-gradient(circle at 35% 30%, #6dffc4, #00b368);color:#022;}
+
+  .jackpot-display{
+    font-family:'Cinzel', serif;
+    font-size:3em;
+    font-weight:800;
+    color: var(--gold);
+    text-shadow:
+      0 0 10px rgba(255,215,0,0.9),
+      0 0 30px rgba(255,215,0,0.5);
+    letter-spacing:2px;
+    transition: transform 0.15s;
+  }
+  .jackpot-display.pulse{ animation: pulse 0.4s ease; }
+  @keyframes pulse{
+    0%{transform:scale(1);}
+    40%{transform:scale(1.25); color:#fff;}
+    100%{transform:scale(1);}
+  }
+  .table-frame{
+    padding:18px;
+    border-radius:24px;
+    background: radial-gradient(circle at 50% 20%, #145530, #06170e 75%);
+    border: 6px solid var(--gold-deep);
+    box-shadow:
+      0 0 0 3px #050d08,
+      0 0 40px rgba(0,0,0,0.6) inset,
+      0 10px 40px rgba(0,0,0,0.7);
+    position:relative;
+  }
+  .table-frame::before{
+    content:"";
+    position:absolute;
+    inset:10px;
+    border:1px solid rgba(255,215,0,0.35);
+    border-radius:16px;
+    pointer-events:none;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap:10px;
+    width:min(88vw, 460px);
+    aspect-ratio:1/1;
+  }
+  .tile{
+    position:relative;
+    border-radius:10px;
+    cursor:pointer;
+    perspective:600px;
+  }
+  .tile-inner{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition: transform 0.5s;
+  }
+  .tile.flipped .tile-inner{
+    transform: rotateY(180deg);
+  }
+  .tile-face{
+    position:absolute;
+    inset:0;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.7em;
+    backface-visibility:hidden;
+  }
+  .tile-front{
+    background:
+      radial-gradient(circle at 30% 25%, #1c4a2c, #0a2415 70%);
+    border:2px solid var(--gold-deep);
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);
+  }
+  .tile-front:hover{
+    border-color: var(--gold);
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.4), 0 0 14px rgba(255,215,0,0.5);
+  }
+  .tile-front::after{
+    content:"♠";
+    font-weight:bold;
+    color: rgba(255,215,0,0.35);
+    font-size:1.1em;
+  }
+  .tile-back{
+    transform: rotateY(180deg);
+    border:2px solid rgba(255,255,255,0.25);
+  }
+  .tile-back.diamond{
+    background: radial-gradient(circle at 35% 25%, #baffe9, var(--diamond) 55%, #007a99);
+    box-shadow: 0 0 20px var(--diamond);
+  }
+  .tile-back.bomb{
+    background: radial-gradient(circle at 35% 25%, #ff8a8a, var(--red) 55%, #6b0015);
+    box-shadow: 0 0 20px var(--red);
+  }
+  .tile.locked{ pointer-events:none; }
+  .shake{ animation: shake 0.5s; }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-8px);}
+    40%{transform:translateX(8px);}
+    60%{transform:translateX(-6px);}
+    80%{transform:translateX(6px);}
+  }
+  .overlay{
+    position:fixed;
+    inset:0;
+    background: rgba(0,0,0,0.85);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    backdrop-filter: blur(4px);
+  }
+  .overlay.hidden{display:none;}
+  .modal{
+    background:
+      radial-gradient(circle at 50% 0%, #1a4028, #06170e 70%);
+    border-radius:20px;
+    padding:40px;
+    text-align:center;
+    max-width:380px;
+    width:90%;
+    border:3px solid var(--gold);
+    box-shadow: 0 0 60px rgba(255,215,0,0.4);
+  }
+  .modal h2{
+    font-family:'Cinzel', serif;
+    font-size:1.8em;
+    margin-top:6px;
+    letter-spacing:1px;
+  }
+  .modal .prize{
+    font-family:'Cinzel', serif;
+    font-size:3em;
+    font-weight:800;
+    color: var(--gold);
+    margin:10px 0;
+    text-shadow: 0 0 20px var(--gold);
+  }
+  .badge{
+    display:inline-block;
+    padding:5px 14px;
+    border-radius:20px;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-deep));
+    color:#221600;
+    font-size:0.78em;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .confetti-piece{
+    position:fixed;
+    top:-10px;
+    width:10px;
+    height:14px;
+    z-index:60;
+    pointer-events:none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(110vh) rotate(720deg); opacity:0.3;}
+  }
+  .hint{
+    font-size:0.78em;
+    opacity:0.65;
+    text-align:center;
+    max-width:280px;
+    line-height:1.4;
+  }
+  #cooldownBox{
+    font-size:1.2em;
+    font-weight:800;
+    color: var(--gold-light);
+    font-family:'Cinzel', serif;
+  }
+  .diamonds-left{
+    font-size:0.85em;
+    opacity:0.8;
+    color: var(--gold-light);
+    letter-spacing:1px;
+  }
+  .table-label{
+    text-align:center;
+    letter-spacing:4px;
+    font-size:0.75em;
+    text-transform:uppercase;
+    color: var(--gold);
+    opacity:0.8;
+  }
+  @media (max-width:700px){
+    .panel-left{
+      flex:1 1 100%;
+      border-right:none;
+      border-bottom:3px solid var(--gold-deep);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT PANEL -->
+  <div class="panel panel-left">
+    <div class="marquee">✦ HOUSE OF FORTUNE ✦</div>
+    <h1>DIAMOND RUSH<span class="sparkle">C A S I N O</span></h1>
+    <div class="sub">Flip the felt. Bank your winnings. Dodge the mines.</div>
+
+    <div class="chip-row">
+      <div class="chip gold">💎</div>
+      <div class="chip red">💣</div>
+      <div class="chip green">$</div>
+    </div>
+
+    <div id="loginArea" class="felt-card">
+      <div class="stat-label" style="margin-bottom:10px;">Members Only — Sign In</div>
+      <input type="text" id="nameInput" placeholder="Player name..." />
+      <div style="height:10px;"></div>
+      <button id="submitNameBtn">🎰 Enter the Casino</button>
+      <div id="loginMsg" class="hint" style="margin-top:10px;"></div>
+    </div>
+
+    <div id="playerArea" class="felt-card" style="display:none;">
+      <div class="badge" id="welcomeBadge">VIP Player</div>
+      <div style="height:8px;"></div>
+      <div class="stat-label">Career High Payout</div>
+      <div class="stat-value" id="bestScore">0s</div>
+      <div style="height:14px;"></div>
+      <div id="cooldownBox"></div>
+      <button id="playBtn" style="margin-top:14px;">🎲 Place Bet & Play</button>
+      <button id="switchBtn" style="margin-top:10px;">Switch Player</button>
+      <button id="muteBtn" style="margin-top:10px;">🔊 Sound On</button>
+    </div>
+
+    <div class="hint">15 diamonds 💎 · 10 bombs 💣 hidden across the table. Every diamond pays +20s. One bomb busts the whole hand. Cash out anytime with End Game. One hand per 24 hours (VIP "Test" plays unlimited).</div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel panel-right">
+    <div class="table-label">— Your Winnings —</div>
+    <div class="felt-card" style="max-width:260px; padding:14px 18px;">
+      <div id="timerBank" class="jackpot-display">0s</div>
+      <div class="diamonds-left" id="diamondsLeftLabel"></div>
+    </div>
+
+    <div class="table-frame">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <button id="endGameBtn" style="max-width:280px; display:none;">💰 Cash Out & Collect</button>
+  </div>
+</div>
+
+<!-- GAME OVER / WIN MODAL -->
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <div id="modalIcon" style="font-size:3em;"></div>
+    <h2 id="modalTitle">Game Over</h2>
+    <div class="prize" id="modalPrize">0s</div>
+    <div class="hint" id="modalSub"></div>
+    <button id="closeModalBtn" style="margin-top:20px;">Close</button>
+  </div>
+</div>
+
+<!-- SOUND EFFECT: plays whenever a diamond tile is revealed -->
+<audio id="diamondSound" src="audio_yes.mp3" preload="auto"></audio>
+
+<script>
+const ALLOWED = ['test','mario','christ'];
+const COOLDOWN_MS = 24*60*60*1000;
+const DIAMOND_COUNT = 15;
+const BOMB_COUNT = 10;
+
+const SUPABASE_URL = 'https://hszjymurlajjqeoqeolm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Fx72s-HrzM4iNDo-HlZs5A_kBrTOBY0';
+
+let currentName = null;
+let isTest = false;
+let board = [];        // 25 items: 'diamond' | 'bomb'
+let revealed = [];     // bool array
+let bank = 0;
+let gameActive = false;
+let soundOn = true;
+
+const nameInput = document.getElementById('nameInput');
+const submitNameBtn = document.getElementById('submitNameBtn');
+const loginArea = document.getElementById('loginArea');
+const loginMsg = document.getElementById('loginMsg');
+const playerArea = document.getElementById('playerArea');
+const welcomeBadge = document.getElementById('welcomeBadge');
+const bestScoreEl = document.getElementById('bestScore');
+const cooldownBox = document.getElementById('cooldownBox');
+const playBtn = document.getElementById('playBtn');
+const switchBtn = document.getElementById('switchBtn');
+const muteBtn = document.getElementById('muteBtn');
+const grid = document.getElementById('grid');
+const timerBankEl = document.getElementById('timerBank');
+const diamondsLeftLabel = document.getElementById('diamondsLeftLabel');
+const endGameBtn = document.getElementById('endGameBtn');
+const overlay = document.getElementById('overlay');
+const modalIcon = document.getElementById('modalIcon');
+const modalTitle = document.getElementById('modalTitle');
+const modalPrize = document.getElementById('modalPrize');
+const modalSub = document.getElementById('modalSub');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const diamondSound = document.getElementById('diamondSound');
+
+let cooldownInterval = null;
+
+function playDiamondSound(){
+  if(!soundOn) return;
+  try{
+    diamondSound.currentTime = 0;
+    diamondSound.play().catch(()=>{ /* autoplay may be blocked until first user gesture; ignore */ });
+  }catch(e){ /* ignore */ }
+}
+
+muteBtn.onclick = ()=>{
+  soundOn = !soundOn;
+  muteBtn.textContent = soundOn ? '🔊 Sound On' : '🔇 Sound Off';
+};
+
+async function getPlayerData(name){
+  try{
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/players?name=eq.${encodeURIComponent(name)}&select=last_played,best_score`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    if(!res.ok) throw new Error('Supabase fetch failed');
+    const rows = await res.json();
+    if(rows && rows.length > 0){
+      return { lastPlayed: rows[0].last_played || 0, bestScore: rows[0].best_score || 0 };
+    }
+    return {lastPlayed:0,bestScore:0};
+  }catch(e){
+    console.error('getPlayerData error:', e);
+    return {lastPlayed:0,bestScore:0};
+  }
+}
+async function setPlayerData(name,data){
+  try{
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/players`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        name: name,
+        last_played: data.lastPlayed,
+        best_score: data.bestScore
+      })
+    });
+    if(!res.ok){
+      const errText = await res.text();
+      console.error('Supabase upsert failed:', errText);
+    }
+  }catch(e){ console.error('setPlayerData error:', e); }
+}
+
+submitNameBtn.onclick = handleSubmitName;
+nameInput.addEventListener('keydown', e=>{ if(e.key==='Enter') handleSubmitName(); });
+
+async function handleSubmitName(){
+  const raw = nameInput.value.trim();
+  const lower = raw.toLowerCase();
+  if(!raw){
+    loginMsg.textContent = "Please type a name.";
+    return;
+  }
+  if(!ALLOWED.includes(lower)){
+    loginMsg.textContent = "❌ Not on the VIP list. Try: Test, Mario, or Christ.";
+    return;
+  }
+  loginMsg.textContent = "";
+  currentName = lower.charAt(0).toUpperCase()+lower.slice(1);
+  isTest = (lower === 'test');
+  loginArea.style.display = 'none';
+  playerArea.style.display = 'block';
+  welcomeBadge.textContent = "👑 " + currentName;
+  await refreshPlayerPanel();
+}
+
+switchBtn.onclick = ()=>{
+  clearInterval(cooldownInterval);
+  currentName = null;
+  playerArea.style.display='none';
+  loginArea.style.display='block';
+  nameInput.value='';
+  grid.innerHTML='';
+  endGameBtn.style.display='none';
+  bank = 0;
+  timerBankEl.textContent = '0s';
+  diamondsLeftLabel.textContent = '';
+};
+
+async function refreshPlayerPanel(){
+  const data = await getPlayerData(currentName.toLowerCase());
+  bestScoreEl.textContent = (data.bestScore||0) + 's';
+  clearInterval(cooldownInterval);
+
+  if(isTest){
+    cooldownBox.innerHTML = '<span style="color:var(--green-neon)">✅ Unlimited hands (VIP)</span>';
+    playBtn.disabled = false;
+    return;
+  }
+  const now = Date.now();
+  const elapsed = now - (data.lastPlayed||0);
+  if(!data.lastPlayed || elapsed >= COOLDOWN_MS){
+    cooldownBox.innerHTML = '<span style="color:var(--green-neon)">✅ Table is open!</span>';
+    playBtn.disabled = false;
+  }else{
+    playBtn.disabled = true;
+    const update = ()=>{
+      const remain = COOLDOWN_MS - (Date.now() - data.lastPlayed);
+      if(remain <= 0){
+        clearInterval(cooldownInterval);
+        cooldownBox.innerHTML = '<span style="color:var(--green-neon)">✅ Table is open!</span>';
+        playBtn.disabled = false;
+        return;
+      }
+      const h = String(Math.floor(remain/3600000)).padStart(2,'0');
+      const m = String(Math.floor((remain%3600000)/60000)).padStart(2,'0');
+      const s = String(Math.floor((remain%60000)/1000)).padStart(2,'0');
+      cooldownBox.innerHTML = '⏳ Table reopens in<br>' + h+':'+m+':'+s;
+    };
+    update();
+    cooldownInterval = setInterval(update, 1000);
+  }
+}
+
+playBtn.onclick = startGame;
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function startGame(){
+  board = shuffle([
+    ...Array(DIAMOND_COUNT).fill('diamond'),
+    ...Array(BOMB_COUNT).fill('bomb')
+  ]);
+  revealed = Array(25).fill(false);
+  bank = 0;
+  gameActive = true;
+  timerBankEl.textContent = '0s';
+  diamondsLeftLabel.textContent = DIAMOND_COUNT + ' diamonds in play';
+  endGameBtn.style.display = 'block';
+  playBtn.disabled = true;
+  renderGrid();
+}
+
+function renderGrid(){
+  grid.innerHTML = '';
+  for(let i=0;i<25;i++){
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.dataset.index = i;
+    tile.innerHTML = `
+      <div class="tile-inner">
+        <div class="tile-face tile-front"></div>
+        <div class="tile-face tile-back"></div>
+      </div>`;
+    tile.addEventListener('click', ()=>onTileClick(i, tile));
+    grid.appendChild(tile);
+  }
+}
+
+function onTileClick(i, tileEl){
+  if(!gameActive || revealed[i]) return;
+  revealed[i] = true;
+  const type = board[i];
+  const back = tileEl.querySelector('.tile-back');
+
+  if(type === 'diamond'){
+    back.classList.add('diamond');
+    back.textContent = '💎';
+    tileEl.classList.add('flipped');
+    bank += 20;
+    timerBankEl.textContent = bank + 's';
+    timerBankEl.classList.remove('pulse'); void timerBankEl.offsetWidth; timerBankEl.classList.add('pulse');
+    burstConfetti(tileEl);
+    playDiamondSound();
+    const diamondsFoundSoFar = revealed.reduce((acc,r,idx)=> acc + (r && board[idx]==='diamond' ? 1:0),0);
+    diamondsLeftLabel.textContent = (DIAMOND_COUNT - diamondsFoundSoFar) + ' diamonds left';
+  } else {
+    back.classList.add('bomb');
+    back.textContent = '💣';
+    tileEl.classList.add('flipped');
+    tileEl.classList.add('shake');
+    endGame(true);
+  }
+}
+
+endGameBtn.onclick = ()=>endGame(false);
+
+async function endGame(isBomb){
+  if(!gameActive) return;
+  gameActive = false;
+  endGameBtn.style.display = 'none';
+
+  // reveal all tiles
+  document.querySelectorAll('.tile').forEach((tileEl)=>{
+    const i = parseInt(tileEl.dataset.index);
+    if(!revealed[i]){
+      const back = tileEl.querySelector('.tile-back');
+      const type = board[i];
+      back.classList.add(type);
+      back.textContent = type==='diamond' ? '💎' : '💣';
+      tileEl.classList.add('flipped');
+    }
+    tileEl.classList.add('locked');
+  });
+
+  const prize = isBomb ? 0 : bank;
+
+  const key = currentName.toLowerCase();
+  const data = await getPlayerData(key);
+  data.lastPlayed = Date.now();
+  data.bestScore = Math.max(data.bestScore||0, prize);
+  await setPlayerData(key, data);
+
+  setTimeout(()=>showModal(isBomb, prize), isBomb ? 500 : 0);
+  await refreshPlayerPanel();
+}
+
+function showModal(isBomb, prize){
+  overlay.classList.remove('hidden');
+  if(isBomb){
+    modalIcon.textContent = '💥';
+    modalTitle.textContent = 'BUSTED!';
+    modalTitle.style.color = 'var(--red)';
+    modalPrize.textContent = '0s';
+    modalSub.textContent = isTest ? "VIP perk: you can play again right away." : "The table closes for you — back in 24 hours.";
+  }else{
+    modalIcon.textContent = '🏆';
+    modalTitle.textContent = 'Jackpot Collected!';
+    modalTitle.style.color = 'var(--gold)';
+    modalPrize.textContent = prize + 's';
+    modalSub.textContent = isTest ? "VIP perk: you can play again right away." : "The table closes for you — back in 24 hours.";
+  }
+}
+
+closeModalBtn.onclick = ()=>{
+  overlay.classList.add('hidden');
+};
+
+function burstConfetti(tileEl){
+  const rect = tileEl.getBoundingClientRect();
+  const colors = ['#ffd700','#00e0ff','#e6193c','#00ff9c','#fff2b0'];
+  for(let i=0;i<14;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = (rect.left + rect.width/2 + (Math.random()*60-30)) + 'px';
+    p.style.top = rect.top + 'px';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration = (0.8 + Math.random()*0.8) + 's';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 1800);
+  }
+}
+</script>
+</body>
+</html>
